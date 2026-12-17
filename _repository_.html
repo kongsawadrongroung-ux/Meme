@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7959c7">
+<meta name="robots" content="noindex">
+<title>Meme Booth — Campus Studio</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f6f3fb;--ink:#30253e;--muted:#81728e;
+  --line:#e9e1f1;--purple:#7959c7;--pink:#fce4ef;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit}
+button{
+  min-height:44px;padding:10px 14px;border-radius:14px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  cursor:pointer;font-weight:650;touch-action:manipulation;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.pink{background:var(--pink);border-color:#efcbdc}
+.danger{color:#af3655}
+.small{min-height:36px;font-size:13px;padding:7px 11px;border-radius:11px}
+.mini{min-height:28px;font-size:11px;padding:3px 8px;border-radius:8px}
+input:not([type=checkbox]):not([type=range]):not([type=file]),select{
+  width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink);
+}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--purple);flex:none}
+input[type=range]{width:100%;accent-color:var(--purple)}
+.fileHidden{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+label{display:grid;gap:6px;font-size:14px}
+.check{display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+small,.muted{color:var(--muted);line-height:1.6;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.app{display:flex;flex-direction:column;min-height:100vh}
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));
+}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.5px}
+.brand span{color:var(--purple)}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.workspace{display:grid;grid-template-columns:1fr;gap:12px;padding:0 12px 12px}
+
+/* ฝั่งถ่าย */
+.cameraPane{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stage{
+  position:relative;background:#1f1828;border-radius:22px;overflow:hidden;
+  height:52vh;min-height:280px;display:flex;align-items:center;justify-content:center;
+}
+.pair{display:flex;gap:10px;align-items:center;justify-content:center}
+.pair.memeRight #memePane{order:2}
+.pane{position:relative;border-radius:12px;overflow:hidden;background:#2b2335;flex:none}
+.pane canvas{display:block;width:100%;height:100%}
+.paneLabel{
+  position:absolute;left:8px;top:8px;background:#000a;color:#fff;
+  padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;
+}
+#memeEmpty{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fffb;font-size:14px;text-align:center;padding:10px;
+}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.01;pointer-events:none}
+#startCam{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#countdown{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;color:#fff;text-shadow:0 3px 18px #000c;pointer-events:none;
+}
+#number{font-size:clamp(50px,9vw,120px);font-weight:850;line-height:1}
+#shotLabel{font-size:15px;margin-top:8px;text-align:center;padding:0 8px}
+#poseChip{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:#000a;color:#fff;padding:6px 14px;border-radius:30px;font-size:14px;font-weight:700;
+}
+.shootBar{display:grid;grid-template-columns:1fr auto 1fr 1fr;gap:10px;align-items:center}
+#shutter{
+  width:84px;height:84px;min-height:0;padding:0;border-radius:50%;
+  background:var(--purple);color:#fff;border:none;
+  box-shadow:0 0 0 5px #7959c744,0 6px 18px #0003;font-size:18px;font-weight:800;
+}
+#shutter.stop{background:#e2456b;box-shadow:0 0 0 5px #e2456b44}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.quick label{font-size:12px;color:var(--muted);gap:4px}
+
+/* แผงด้านข้าง */
+.side{background:#fff;border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#status{margin:12px 12px 0;padding:10px 12px;background:#f6f1fe;color:#725197;border-radius:12px;font-size:13px;line-height:1.5}
+.tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tab{flex:1;min-height:40px;padding:6px;font-size:14px}
+.tab.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.tabBadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:20px;background:#e2456b;color:#fff;font-size:11px}
+.tabBadge:empty{display:none}
+.panel{padding:14px;overflow:auto;-webkit-overflow-scrolling:touch}
+.preview{display:flex;justify-content:center;background:#efeaf4;border-radius:16px;padding:12px}
+#design{display:block;max-width:100%;max-height:46vh;width:auto;height:auto;box-shadow:0 8px 22px #34253a33}
+#thumbs{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.thumb{display:grid;gap:4px;justify-items:center;padding:6px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:11px}
+.thumb.active{border-color:var(--purple)}
+.thumbPic{width:64px;height:48px;display:flex;align-items:center;justify-content:center;background:#efeaf4;border-radius:6px;color:#a99bb7;font-weight:800;overflow:hidden;padding:0;min-height:0;border:none}
+.thumbPic img{width:100%;height:100%;object-fit:cover}
+.thumbBtns{display:flex;gap:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions>button{flex:1;min-width:120px}
+#ready{margin-top:14px;padding:14px;border-radius:16px;background:#f1ebfc;border:1px solid #e2d5f5}
+#ready h3{margin:0 0 4px;font-size:16px;word-break:break-word}
+.notice{padding:11px 13px;background:#fff8e9;border:1px solid #eee0bc;border-radius:14px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wide{grid-column:1/-1}
+h3.sec{font-size:15px;margin:16px 0 8px}
+#setSlots{display:flex;gap:8px;flex-wrap:wrap}
+.slotBtn{display:grid;gap:3px;justify-items:center;padding:5px;min-height:0;border:2px solid var(--line);border-radius:12px;font-size:11px}
+.slotBtn.active{border-color:var(--purple);background:#f1ebfc}
+.slotPic{width:70px;height:52px;border-radius:6px;background:#efeaf4;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#a99bb7}
+.slotPic img{width:100%;height:100%;object-fit:cover}
+#memeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.memeItem{display:grid;gap:4px;padding:4px;border:2px solid transparent;border-radius:12px}
+.memeItem.inSet{border-color:#c9b5f0;background:#f6f1fe}
+.memePick{padding:0;min-height:0;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.memePick img{display:block;width:100%;height:70px;object-fit:cover}
+#queueList{display:grid;gap:9px;margin-top:10px}
+.job{display:flex;gap:11px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:15px;flex-wrap:wrap}
+.job img{width:40px;height:60px;object-fit:contain;background:#eee8f4}
+.jobinfo{flex:1;min-width:140px}
+.jobinfo b{display:block;font-size:15px;word-break:break-word}
+.jobinfo small{display:block}
+.done{color:#348455}
+#flashScreen{position:fixed;inset:0;z-index:100;background:#fff;pointer-events:none}
+[hidden]{display:none!important}
+
+@media (orientation:landscape) and (min-width:700px){
+  .app{height:100vh;height:100dvh;overflow:hidden}
+  .workspace{flex:1;min-height:0;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)}
+  .cameraPane{min-height:0}
+  .stage{flex:1;height:auto;min-height:0}
+  .side{min-height:0}
+  .panel{flex:1;min-height:0}
+}
+@media (max-width:560px){
+  .quick{grid-template-columns:1fr 1fr}
+  .controls{grid-template-columns:1fr}
+  .wide{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+  <div>
+    <div class="brand">MEME <span>BOOTH</span></div>
+    <div class="sub">ทำท่าตามมีม · พิมพ์ 4×6 นิ้ว</div>
+  </div>
+  <button id="full" class="small lock">เต็มหน้าจอ</button>
+</header>
+
+<input id="memeInput" class="fileHidden" type="file" accept="image/*" multiple>
+<input id="photoInput" class="fileHidden" type="file" accept="image/*">
+
+<div class="workspace">
+  <section class="cameraPane">
+    <div class="stage" id="stage">
+      <div class="pair" id="pair">
+        <div class="pane" id="memePane">
+          <canvas id="memeCanvas" width="480" height="360"></canvas>
+          <div class="paneLabel">ทำท่าตามนี้</div>
+          <div id="memeEmpty" hidden>ยังไม่มีมีม<br>ไปที่แท็บ “มีม” เพื่อเพิ่ม</div>
+        </div>
+        <div class="pane" id="camPane">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="live" width="480" height="360"></canvas>
+          <button id="startCam" class="primary">แตะเพื่อเปิดกล้อง</button>
+          <div id="countdown" hidden>
+            <div id="number"></div>
+            <div id="shotLabel"></div>
+          </div>
+        </div>
+      </div>
+      <div id="poseChip">ท่า 1/4</div>
+    </div>
+
+    <div class="shootBar">
+      <button id="prevPose" class="lock">‹ ท่าก่อนหน้า</button>
+      <button id="shutter" aria-label="ถ่ายภาพ">ถ่าย</button>
+      <button id="nextPose" class="lock">ท่าถัดไป ›</button>
+      <button id="randomTop" class="pink lock">สุ่มมีมใหม่</button>
+    </div>
+
+    <div class="quick">
+      <label>จำนวนท่า
+        <select id="pairs" class="lock">
+          <option value="4" selected>4 คู่</option>
+          <option value="3">3 คู่</option>
+        </select>
+      </label>
+      <label>มีมอยู่ฝั่ง
+        <select id="side" class="lock">
+          <option value="right" selected>ขวา</option>
+          <option value="left">ซ้าย</option>
+        </select>
+      </label>
+      <label>ฟิลเตอร์
+        <select id="filter" class="lock"></select>
+      </label>
+      <label>พื้นหลัง
+        <select id="back" class="lock"></select>
+      </label>
+      <label>นับถอยหลัง
+        <select id="timer" class="lock">
+          <option value="3">3 วินาที</option>
+          <option value="5" selected>5 วินาที</option>
+          <option value="7">7 วินาที</option>
+          <option value="10">10 วินาที</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <aside class="side">
+    <p id="status" role="status" aria-live="polite">กำลังโหลด...</p>
+    <nav class="tabs">
+      <button class="tab active" data-tab="review">ตรวจภาพ</button>
+      <button class="tab" data-tab="memes">มีม</button>
+      <button class="tab" data-tab="settings">ตั้งค่า</button>
+      <button class="tab" data-tab="queue">คิว <span id="queueBadge" class="tabBadge"></span></button>
+    </nav>
+
+    <!-- ตรวจภาพ -->
+    <div class="panel" id="panel-review">
+      <div class="preview"><canvas id="design" width="1200" height="1800"></canvas></div>
+      <div id="thumbs"></div>
+      <p id="progress" class="muted"></p>
+
+      <label>ตั้งชื่อชุดภาพ (ไม่บังคับ)
+        <input id="jobName" class="lock" maxlength="40" autocomplete="off" placeholder="เช่น มายด์ & เพื่อน">
+      </label>
+      <div class="actions">
+        <button id="prepare" class="primary lock">บันทึกเข้าคิว</button>
+        <button id="next" class="pink lock">ลูกค้าคนถัดไป</button>
+      </div>
+
+      <div id="ready" hidden>
+        <h3 id="readyTitle"></h3>
+        <small id="readyCode"></small>
+        <div class="actions">
+          <button id="printPhoto" class="primary lock">พิมพ์ 4×6</button>
+          <button id="sharePhoto" class="lock">แชร์ / AirDrop</button>
+        </div>
+        <div class="actions">
+          <button id="downloadPhoto" class="lock">ดาวน์โหลด</button>
+          <button id="renameCurrent" class="lock">แก้ชื่อ</button>
+        </div>
+      </div>
+      <p class="muted">ไฟล์มีขนาด 1200×1800 พิกเซล เต็มกระดาษ 4×6 นิ้ว ภาพที่ลูกค้าได้รับเป็นไฟล์เดียวกับที่พิมพ์</p>
+    </div>
+
+    <!-- มีม -->
+    <div class="panel" id="panel-memes" hidden>
+      <div class="notice">
+        เพิ่มมีมจาก iPad ครั้งเดียว ระบบจะจำไว้ในเครื่องนี้
+        <strong>ควรเก็บรูปมีมต้นฉบับไว้ในอัลบั้มด้วย</strong>
+        เพราะ Safari อาจล้างข้อมูลเว็บหากไม่ได้เปิดใช้นาน
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button id="addMemes" class="primary lock">เพิ่มมีมจากเครื่อง</button>
+        <button id="randomSet" class="lock">สุ่มชุดใหม่</button>
+      </div>
+
+      <h3 class="sec">ชุดท่าของลูกค้าคนนี้</h3>
+      <div id="setSlots"></div>
+      <p class="muted">แตะช่องท่าด้านบนเพื่อเลือก แล้วแตะรูปในคลังด้านล่างเพื่อใส่ ระบบจะเลื่อนไปท่าถัดไปให้เอง</p>
+      <label class="check">
+        <input id="autoRandom" type="checkbox" checked>
+        สุ่มชุดมีมใหม่ทุกครั้งที่กด “ลูกค้าคนถัดไป”
+      </label>
+
+      <h3 class="sec" id="memeCount">คลังมีม</h3>
+      <div id="memeGrid"></div>
+      <div class="actions">
+        <button id="clearMemes" class="small danger lock">ลบมีมทั้งหมด</button>
+      </div>
+    </div>
+
+    <!-- ตั้งค่า -->
+    <div class="panel" id="panel-settings" hidden>
+      <div class="controls">
+        <label>ขอบ
+          <select id="border" class="lock">
+            <option value="none">ไม่มีขอบ</option>
+            <option value="thin" selected>ขอบบาง</option>
+            <option value="normal">ขอบปกติ</option>
+          </select>
+        </label>
+        <label>การจัดรูปมีม
+          <select id="memeFit" class="lock">
+            <option value="cover" selected>เต็มช่อง (ครอปขอบ)</option>
+            <option value="contain">เห็นทั้งรูป (เติมพื้นขาว)</option>
+          </select>
+        </label>
+        <label>อุปกรณ์กล้อง
+          <select id="device" class="lock"><option value="">อัตโนมัติ</option></select>
+        </label>
+        <label>แสงช่วยถ่าย
+          <select id="light" class="lock">
+            <option value="off">ปิด</option>
+            <option value="screen">แสงหน้าจอ</option>
+            <option value="torch">ไฟกล้อง ถ้ารองรับ</option>
+          </select>
+        </label>
+        <label class="wide">ข้อความด้านล่าง (เว้นว่าง = รูปเต็มแผ่น)
+          <input id="caption" class="lock" maxlength="50" placeholder="เช่น CAMPUS MEME BOOTH">
+        </label>
+        <label class="wide">ซูมกล้อง
+          <input id="zoom" class="lock" type="range" min="1" max="1.8" step=".02" value="1">
+        </label>
+        <label class="check wide">
+          <input id="mirror" class="lock" type="checkbox" checked>
+          <span>กลับภาพแบบกระจก<br><small>เปิดไว้ = ภาพที่ได้ตรงกับที่เห็นบนจอ ทำให้ซ้ายขวาตรงกับมีม (ตัวหนังสือในรูปจะกลับด้าน)</small></span>
+        </label>
+        <label class="check"><input id="filterMeme" class="lock" type="checkbox"> ใส่ฟิลเตอร์ให้มีมด้วย</label>
+        <label class="check"><input id="sound" class="lock" type="checkbox" checked> เสียงนับถอยหลัง</label>
+        <label class="check"><input id="date" class="lock" type="checkbox"> เพิ่มวันที่</label>
+      </div>
+      <div class="actions">
+        <button id="openCamera" class="lock">เปิด / รีเฟรชกล้อง</button>
+        <button id="switchCamera" class="lock">สลับกล้องหน้า/หลัง</button>
+        <button id="closeCamera" class="lock">ปิดกล้อง</button>
+      </div>
+    </div>
+
+    <!-- คิว -->
+    <div class="panel" id="panel-queue" hidden>
+      <p id="queueCount" class="muted" style="margin-top:0"></p>
+      <p class="muted">คิวเก็บไว้ในแท็บนี้เท่านั้น (สูงสุด 15 ชุด) ปิดแท็บแล้วจะหาย</p>
+      <div id="queueList"></div>
+    </div>
+  </aside>
+</div>
+</div>
+
+<div id="flashScreen" hidden></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const isLandscape=()=>matchMedia("(orientation: landscape) and (min-width: 700px)").matches;
+
+const FILTERS=[
+  {name:"ต้นฉบับ"},
+  {name:"ขาวดำ",sat:0,con:1.12},
+  {name:"ซีเปีย",sat:.12,con:.95,tint:[32,16,-18]},
+  {name:"ฟ้าหม่น",sat:.15,con:.92,tint:[-8,4,22],fade:.06},
+  {name:"สดใส",sat:1.3,con:1.08,bright:1.04},
+  {name:"อุ่น",sat:1.05,tint:[14,7,-6],bright:1.03},
+  {name:"ฟิล์มเกรน",sat:.85,con:1.12,tint:[2,4,-5],grain:12},
+  {name:"ละมุน",sat:.75,con:.82,bright:1.12,tint:[7,0,6]}
+];
+const BACKS=[
+  {name:"ขาว",bg:"#ffffff",fg:"#2a2230"},
+  {name:"ดำ",bg:"#111014",fg:"#ffffff"},
+  {name:"ชมพูหัวใจ",bg:"#f9c9d8",fg:"#a3304f",hearts:true},
+  {name:"ครีม",bg:"#f3ead8",fg:"#6d5536"},
+  {name:"ม่วงพาสเทล",bg:"#e9defc",fg:"#5d3f96"}
+];
+const BORDERS={none:{m:0,g:0},thin:{m:22,g:14},normal:{m:40,g:24}};
+
+FILTERS.forEach((f,i)=>$("filter").add(new Option(f.name,String(i))));
+BACKS.forEach((b,i)=>$("back").add(new Option(b.name,String(i))));
+$("back").value="1";
+
+const S={
+  stream:null,facing:"user",shots:[],busy:false,capturing:false,cancelled:false,
+  audio:null,wake:null,jobs:[],current:null,sequence:0,
+  memes:[],set:[],cur:0,uploadTarget:0,date:new Date(),db:null,pairs:4
+};
+
+const video=$("video"),live=$("live"),design=$("design"),memeCanvas=$("memeCanvas");
+
+function note(t){$("status").textContent=t;}
+
+/* ---------- แท็บ ---------- */
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
+  ["review","memes","settings","queue"].forEach(n=>$("panel-"+n).hidden=n!==name);
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+
+/* ---------- ฐานข้อมูลมีมในเครื่อง ---------- */
+function openDB(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB)return rej(new Error("no indexedDB"));
+    const r=indexedDB.open("meme-booth",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("memes",{keyPath:"id"});
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+function store(mode){return S.db.transaction("memes",mode).objectStore("memes");}
+function req(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function dbAll(){return S.db?req(store("readonly").getAll()):[];}
+async function dbPut(item){if(S.db)await req(store("readwrite").put(item));}
+async function dbDel(id){if(S.db)await req(store("readwrite").delete(id));}
+async function dbClear(){if(S.db)await req(store("readwrite").clear());}
+
+function newId(){
+  return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+}
+
+function loadImage(url){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>res(img);
+    img.onerror=()=>rej(new Error("เปิดรูปไม่ได้"));
+    img.src=url;
+  });
+}
+
+async function loadMeme(item){
+  const url=URL.createObjectURL(item.blob);
+  const img=await loadImage(url);
+  return {...item,url,img};
+}
+
+/* ---------- เครื่องมือวาด ---------- */
+function mk(w,h){
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w));
+  c.height=Math.max(1,Math.round(h));
+  return c;
+}
+function free(c){c.width=1;c.height=1;}
+
+function randomFrom(seed){
+  let n=seed>>>0;
+  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
+}
+
+function filterCanvas(canvas,index,seed){
+  if(!index)return;
+  const f=FILTERS[index];
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const p=image.data;
+  const sat=f.sat??1,con=f.con??1,bright=f.bright??1,tint=f.tint||[0,0,0],fade=f.fade||0;
+  const rand=randomFrom(seed+index*991);
+  for(let i=0;i<p.length;i+=4){
+    const y=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];
+    const noise=(rand()-.5)*(f.grain||0)*2;
+    for(let k=0;k<3;k++){
+      const c=((y+(p[i+k]-y)*sat-128)*con+128)*bright;
+      p[i+k]=(c+tint[k]+noise)*(1-fade)+255*fade;
+    }
+  }
+  ctx.putImageData(image,0,0);
+}
+
+function srcSize(src){
+  return [src.videoWidth||src.naturalWidth||src.width,src.videoHeight||src.naturalHeight||src.height];
+}
+
+function drawCover(ctx,src,w,h,mirror=false,zoom=1){
+  const [sw,sh]=srcSize(src);
+  if(!sw||!sh)return;
+  const s=Math.max(w/sw,h/sh)*zoom,cw=w/s,ch=h/s;
+  ctx.save();
+  if(mirror){ctx.translate(w,0);ctx.scale(-1,1);}
+  ctx.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);
+  ctx.restore();
+}
+
+function drawContain(ctx,src,w,h){
+  const [sw,sh]=srcSize(src);
+  if(!sw||!sh)return;
+  const s=Math.min(w/sw,h/sh),dw=sw*s,dh=sh*s;
+  ctx.drawImage(src,(w-dw)/2,(h-dh)/2,dw,dh);
+}
+
+function photoTile(src,w,h,seed){
+  const c=mk(w,h);
+  const mirror=$("mirror").checked&&!src.uploaded;
+  drawCover(c.getContext("2d"),src,c.width,c.height,mirror,Number($("zoom").value));
+  filterCanvas(c,Number($("filter").value),seed);
+  return c;
+}
+
+function memeTile(meme,w,h,seed){
+  const c=mk(w,h);
+  const ctx=c.getContext("2d");
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,c.width,c.height);
+  if($("memeFit").value==="contain")drawContain(ctx,meme.img,c.width,c.height);
+  else drawCover(ctx,meme.img,c.width,c.height);
+  if($("filterMeme").checked)filterCanvas(c,Number($("filter").value),seed);
+  return c;
+}
+
+function placeholder(ctx,x,y,w,h,text){
+  ctx.fillStyle="#e9e4ef";
+  ctx.fillRect(x,y,w,h);
+  ctx.fillStyle="#a99bb7";
+  ctx.font="600 40px system-ui";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(text,x+w/2,y+h/2);
+}
+
+function heart(ctx,x,y,s){
+  ctx.beginPath();
+  ctx.moveTo(x,y+s*.3);
+  ctx.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);
+  ctx.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);
+  ctx.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);
+  ctx.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);
+  ctx.fill();
+}
+
+function fittedText(ctx,text,width,size){
+  while(size>12){
+    ctx.font=`700 ${size}px system-ui,sans-serif`;
+    if(ctx.measureText(text).width<=width)break;
+    size--;
+  }
+}
+
+/* ---------- เลย์เอาต์ 4×6 ---------- */
+function geometry(){
+  const n=Number($("pairs").value);
+  const B=BORDERS[$("border").value];
+  const hasFooter=Boolean($("caption").value.trim())||$("date").checked;
+  const footer=hasFooter?110:0;
+  const w=(1200-2*B.m-B.g)/2;
+  const h=(1800-2*B.m-(n-1)*B.g-footer)/n;
+  const left=$("side").value==="left";
+  const rows=[];
+  for(let r=0;r<n;r++){
+    const y=B.m+r*(h+B.g),a=B.m,b=B.m+w+B.g;
+    rows.push({y,memeX:left?a:b,photoX:left?b:a});
+  }
+  return {n,m:B.m,g:B.g,w,h,footer,rows};
+}
+
+function memeAt(i){return S.memes.find(m=>m.id===S.set[i])||null;}
+function shotsDone(){return geometry().rows.every((_,i)=>Boolean(S.shots[i]));}
+function memesDone(){return geometry().rows.every((_,i)=>Boolean(memeAt(i)));}
+function cameraReady(){return Boolean(S.stream?.getVideoTracks().some(t=>t.readyState==="live"));}
+
+function render(){
+  const g=geometry();
+  const B=BACKS[Number($("back").value)];
+  const ctx=design.getContext("2d");
+  ctx.fillStyle=B.bg;
+  ctx.fillRect(0,0,1200,1800);
+
+  if(B.hearts){
+    ctx.fillStyle="#e2566f";
+    for(let y=8,r=0;y<1800;y+=46,r++){
+      for(let x=(r%2?14:37);x<1200;x+=46)heart(ctx,x,y,16);
+    }
+  }
+
+  g.rows.forEach((r,i)=>{
+    const meme=memeAt(i);
+    if(meme){
+      const t=memeTile(meme,g.w,g.h,300+i);
+      ctx.drawImage(t,r.memeX,r.y,g.w,g.h);free(t);
+    }else placeholder(ctx,r.memeX,r.y,g.w,g.h,`มีม ${i+1}`);
+
+    if(S.shots[i]){
+      const t=photoTile(S.shots[i],g.w,g.h,101+i);
+      ctx.drawImage(t,r.photoX,r.y,g.w,g.h);free(t);
+    }else placeholder(ctx,r.photoX,r.y,g.w,g.h,`ท่า ${i+1}`);
+  });
+
+  if(g.footer){
+    const text=$("caption").value.trim();
+    const mid=1800-g.m-g.footer/2;
+    if(!g.m){ctx.fillStyle=B.bg;ctx.fillRect(0,1800-g.footer,1200,g.footer);}
+    ctx.fillStyle=B.fg;
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    if(text){
+      fittedText(ctx,text,1100,40);
+      ctx.fillText(text,600,mid-($("date").checked?16:0));
+    }
+    if($("date").checked){
+      ctx.font="28px system-ui";
+      ctx.fillText(S.date.toLocaleDateString("th-TH"),600,mid+(text?24:0));
+    }
+  }
+
+  renderThumbs();
+  renderLibrary();
+  updateStage();
+  updateButtons();
+}
+
+/* ---------- หน้าจอถ่าย (มีม + กล้อง) ---------- */
+function fitPair(){
+  const st=$("stage"),g=geometry(),ar=g.w/g.h;
+  const W=st.clientWidth-24,H=st.clientHeight-60,gap=10;
+  const pw=Math.max(60,Math.min((W-gap)/2,H*ar)),ph=pw/ar;
+  ["memePane","camPane"].forEach(id=>{
+    $(id).style.width=pw+"px";
+    $(id).style.height=ph+"px";
+  });
+}
+addEventListener("resize",fitPair);
+if(window.ResizeObserver)new ResizeObserver(fitPair).observe($("stage"));
+
+function updateStage(){
+  const g=geometry();
+  if(S.cur>=g.n)S.cur=0;
+  const w=480,h=Math.round(480*g.h/g.w);
+  if(memeCanvas.width!==w||memeCanvas.height!==h){memeCanvas.width=w;memeCanvas.height=h;}
+  const ctx=memeCanvas.getContext("2d");
+  const meme=memeAt(S.cur);
+  if(meme){
+    const t=memeTile(meme,w,h,300+S.cur);
+    ctx.drawImage(t,0,0);free(t);
+  }else{
+    ctx.fillStyle="#2b2335";ctx.fillRect(0,0,w,h);
+  }
+  $("memeEmpty").hidden=Boolean(meme);
+  $("pair").classList.toggle("memeRight",$("side").value==="right");
+  $("poseChip").textContent=`ท่า ${S.cur+1}/${g.n}`+(S.shots[S.cur]?" · ถ่ายแล้ว":"");
+  fitPair();
+}
+
+let lastFrame=0;
+function liveLoop(t){
+  requestAnimationFrame(liveLoop);
+  if(t-lastFrame<120||!S.stream||document.hidden||video.readyState<2||!video.videoWidth)return;
+  lastFrame=t;
+  const g=geometry(),w=480,h=Math.round(480*g.h/g.w);
+  if(live.width!==w||live.height!==h){live.width=w;live.height=h;}
+  try{
+    const ctx=live.getContext("2d",{willReadFrequently:true});
+    drawCover(ctx,video,w,h,$("mirror").checked,Number($("zoom").value));
+    filterCanvas(live,Number($("filter").value),101);
+  }catch{}
+}
+requestAnimationFrame(liveLoop);
+
+function updateButtons(){
+  document.querySelectorAll(".lock").forEach(el=>el.disabled=S.busy);
+  const ready=cameraReady(),done=shotsDone(),g=geometry();
+  const count=g.rows.filter((_,i)=>S.shots[i]).length;
+  const sh=$("shutter");
+  sh.disabled=S.capturing?false:(S.busy||!ready||done);
+  sh.textContent=S.capturing?"หยุด":done?"ครบ":"ถ่าย";
+  sh.classList.toggle("stop",S.capturing);
+  $("startCam").hidden=ready||S.busy;
+  $("prepare").disabled=S.busy||!done||!memesDone();
+  $("closeCamera").disabled=S.busy||!ready;
+  document.querySelectorAll(".needCam").forEach(el=>el.disabled=S.busy||!ready);
+  $("progress").textContent=!memesDone()
+    ?"ยังเลือกมีมไม่ครบทุกท่า ไปที่แท็บ “มีม”"
+    :done?"ครบแล้ว · กด “ถ่าย” หรือ “รูป” ใต้ท่าที่ต้องการเปลี่ยน"
+    :`ถ่ายแล้ว ${count}/${g.n} ท่า`;
+}
+
+function busy(v){S.busy=v;updateButtons();}
+function invalidate(){S.current=null;$("ready").hidden=true;}
+
+function clearShots(){
+  S.shots.forEach(c=>{if(c)free(c);});
+  S.shots=[];
+  S.date=new Date();
+  S.cur=0;
+  invalidate();
+}
+
+/* ---------- รูปย่อยในแท็บตรวจภาพ ---------- */
+function renderThumbs(){
+  const g=geometry();
+  $("thumbs").replaceChildren();
+  g.rows.forEach((_,i)=>{
+    const box=document.createElement("div");
+    box.className="thumb"+(i===S.cur?" active":"");
+
+    const pic=document.createElement("button");
+    pic.className="thumbPic";
+    if(S.shots[i]){
+      const t=photoTile(S.shots[i],128,128*g.h/g.w,101+i);
+      const img=new Image();
+      img.src=t.toDataURL("image/jpeg",.75);
+      free(t);
+      pic.append(img);
+    }else pic.textContent=String(i+1);
+    pic.onclick=()=>{S.cur=i;render();};
+
+    const label=document.createElement("span");
+    label.textContent=`ท่า ${i+1}`;
+
+    const btns=document.createElement("div");
+    btns.className="thumbBtns";
+    const cam=document.createElement("button");
+    cam.className="mini lock needCam";
+    cam.textContent="ถ่าย";
+    cam.onclick=()=>{
+      if(!isLandscape())$("stage").scrollIntoView({behavior:"smooth",block:"start"});
+      capture(i);
+    };
+    const up=document.createElement("button");
+    up.className="mini lock";
+    up.textContent="รูป";
+    up.onclick=()=>{S.uploadTarget=i;$("photoInput").value="";$("photoInput").click();};
+    btns.append(cam,up);
+
+    box.append(pic,label,btns);
+    $("thumbs").append(box);
+  });
+}
+
+/* ---------- คลังมีม ---------- */
+function renderLibrary(){
+  const g=geometry();
+  const slots=$("setSlots");
+  slots.replaceChildren();
+  for(let i=0;i<g.n;i++){
+    const b=document.createElement("button");
+    b.className="slotBtn lock"+(i===S.cur?" active":"");
+    const pic=document.createElement("div");
+    pic.className="slotPic";
+    const m=memeAt(i);
+    if(m){const img=new Image();img.src=m.url;pic.append(img);}
+    else pic.textContent="ว่าง";
+    const t=document.createElement("span");
+    t.textContent=`ท่า ${i+1}`;
+    b.append(pic,t);
+    b.onclick=()=>{S.cur=i;render();};
+    slots.append(b);
+  }
+
+  const grid=$("memeGrid");
+  grid.replaceChildren();
+  $("memeCount").textContent=`คลังมีม (${S.memes.length} รูป)`;
+  if(!S.memes.length){
+    const p=document.createElement("p");
+    p.className="muted";
+    p.textContent="ยังไม่มีมีม กด “เพิ่มมีมจากเครื่อง” แล้วเลือกได้หลายรูปพร้อมกัน";
+    grid.append(p);
+  }
+  for(const m of S.memes){
+    const item=document.createElement("div");
+    item.className="memeItem"+(S.set.includes(m.id)?" inSet":"");
+    const pick=document.createElement("button");
+    pick.className="memePick lock";
+    const img=new Image();
+    img.src=m.url;img.alt=m.name;
+    pick.append(img);
+    pick.onclick=()=>assignMeme(m.id);
+    const del=document.createElement("button");
+    del.className="mini danger lock";
+    del.textContent="ลบ";
+    del.onclick=()=>deleteMeme(m);
+    item.append(pick,del);
+    grid.append(item);
+  }
+}
+
+function assignMeme(id){
+  const g=geometry();
+  S.set[S.cur]=id;
+  invalidate();
+  note(`ใส่มีมในท่า ${S.cur+1} แล้ว`);
+  if(S.cur<g.n-1)S.cur++;
+  render();
+}
+
+function randomSet(show=true){
+  const g=geometry();
+  if(!S.memes.length){if(show)note("ยังไม่มีมีมในคลัง กด “เพิ่มมีมจากเครื่อง” ก่อน");return;}
+  const ids=S.memes.map(m=>m.id);
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+  S.set=Array.from({length:g.n},(_,i)=>ids[i%ids.length]);
+  invalidate();
+  if(show){render();note("สุ่มชุดมีมใหม่แล้ว");}
+}
+
+function fillEmptySlots(newIds){
+  const g=geometry();
+  let k=0;
+  for(let i=0;i<g.n&&k<newIds.length;i++){
+    if(!memeAt(i))S.set[i]=newIds[k++];
+  }
+}
+
+async function fileToCanvas(file,max,whiteBg){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await loadImage(url);
+    const sw=img.naturalWidth,sh=img.naturalHeight;
+    if(!sw||!sh)throw new Error("ไฟล์ภาพไม่ถูกต้อง");
+    const s=Math.min(1,max/Math.max(sw,sh));
+    const c=mk(sw*s,sh*s);
+    const ctx=c.getContext("2d");
+    if(whiteBg){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);}
+    ctx.drawImage(img,0,0,c.width,c.height);
+    return c;
+  }finally{URL.revokeObjectURL(url);}
+}
+
+function toBlob(canvas,q=.95){
+  return new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("สร้างไฟล์ไม่สำเร็จ")),"image/jpeg",q));
+}
+
+$("addMemes").onclick=()=>{$("memeInput").value="";$("memeInput").click();};
+
+$("memeInput").onchange=async()=>{
+  const files=[...$("memeInput").files];
+  $("memeInput").value="";
+  if(!files.length)return;
+  busy(true);
+  const added=[];
+  let failed=0;
+  try{
+    for(let k=0;k<files.length;k++){
+      note(`กำลังเพิ่มมีม ${k+1}/${files.length}...`);
+      try{
+        const c=await fileToCanvas(files[k],1400,true);
+        const blob=await toBlob(c,.9);
+        free(c);
+        const item={id:newId(),name:files[k].name.replace(/\.[^.]+$/,"").slice(0,40),added:Date.now(),blob};
+        try{await dbPut(item);}catch{}
+        S.memes.push(await loadMeme(item));
+        added.push(item.id);
+      }catch{failed++;}
+    }
+  }finally{busy(false);}
+  fillEmptySlots(added);
+  render();
+  note(`เพิ่มมีมแล้ว ${added.length} รูป`+(failed?` · เปิดไม่ได้ ${failed} ไฟล์`:"")+(S.db?"":" · โหมดนี้จำมีมถาวรไม่ได้"));
+};
+
+async function deleteMeme(m){
+  if(!confirm("ลบมีมนี้ออกจากคลัง?"))return;
+  try{await dbDel(m.id);}catch{}
+  URL.revokeObjectURL(m.url);
+  S.memes=S.memes.filter(x=>x!==m);
+  S.set=S.set.map(id=>id===m.id?null:id);
+  invalidate();
+  render();
+  note("ลบมีมแล้ว");
+}
+
+$("clearMemes").onclick=async()=>{
+  if(!S.memes.length||!confirm("ลบมีมทั้งหมดในคลัง? ต้องเพิ่มใหม่จากเครื่อง"))return;
+  try{await dbClear();}catch{}
+  S.memes.forEach(m=>URL.revokeObjectURL(m.url));
+  S.memes=[];S.set=[];
+  invalidate();render();
+  note("ล้างคลังมีมแล้ว");
+};
+
+$("randomSet").onclick=()=>randomSet(true);
+$("randomTop").onclick=()=>randomSet(true);
+
+/* ---------- ใส่รูปลูกค้าจากเครื่อง ---------- */
+$("photoInput").onchange=async()=>{
+  const file=$("photoInput").files[0];
+  $("photoInput").value="";
+  if(!file)return;
+  busy(true);
+  try{
+    const c=await fileToCanvas(file,2000,false);
+    c.uploaded=true;
+    const i=S.uploadTarget;
+    if(S.shots[i])free(S.shots[i]);
+    S.shots[i]=c;
+    invalidate();
+    note(`ใส่รูปในท่า ${i+1} แล้ว`);
+  }catch(e){note(e.message);}
+  finally{busy(false);}
+  render();
+};
+
+/* ---------- กล้อง ---------- */
+async function keepAwake(){
+  try{
+    if("wakeLock" in navigator&&!document.hidden&&(!S.wake||S.wake.released)){
+      S.wake=await navigator.wakeLock.request("screen");
+    }
+  }catch{}
+}
+
+function stopStream(){
+  const s=S.stream;
+  S.stream=null;
+  s?.getTracks().forEach(t=>t.stop());
+  video.srcObject=null;
+  live.getContext("2d").clearRect(0,0,live.width,live.height);
+  if(S.wake&&!S.wake.released)S.wake.release().catch(()=>{});
+}
+
+async function applyLight(){
+  const track=S.stream?.getVideoTracks()[0];
+  if(!track)return;
+  const wants=$("light").value==="torch";
+  const supports=Boolean(track.getCapabilities?.().torch);
+  if(wants&&!supports){
+    $("light").value="screen";
+    note("กล้องนี้ไม่รองรับไฟกล้องผ่านเว็บ เปลี่ยนเป็นแสงหน้าจอแล้ว");
+    return;
+  }
+  if(supports){
+    try{await track.applyConstraints({advanced:[{torch:wants}]});}
+    catch{if(wants){$("light").value="screen";note("เปิดไฟกล้องไม่ได้ เปลี่ยนเป็นแสงหน้าจอแล้ว");}}
+  }
+}
+
+async function openCamera(deviceId=""){
+  if(S.busy)return;
+  busy(true);
+  note("กำลังเปิดกล้อง...");
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("กรุณาเปิดลิงก์ HTTPS ผ่าน Safari");
+    stopStream();
+    const stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{width:{ideal:1920},height:{ideal:1080},
+        ...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:S.facing}})}
+    });
+    S.stream=stream;
+    video.srcObject=stream;
+    await video.play();
+    for(let n=0;n<30&&!video.videoWidth;n++)await wait(100);
+    if(!video.videoWidth)throw new Error("กล้องยังไม่พร้อม ลองเปิดใหม่");
+
+    const track=stream.getVideoTracks()[0];
+    const st=track.getSettings();
+    if(st.facingMode)S.facing=st.facingMode;
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    $("device").replaceChildren(new Option("อัตโนมัติ",""));
+    devices.filter(d=>d.kind==="videoinput").forEach((d,i)=>$("device").add(new Option(d.label||`กล้อง ${i+1}`,d.deviceId)));
+    $("device").value=st.deviceId||"";
+    track.addEventListener("ended",()=>{
+      if(S.stream===stream){S.stream=null;S.cancelled=true;note("กล้องหยุดทำงาน กรุณาเปิดใหม่");updateButtons();}
+    });
+    note(memesDone()?"กล้องพร้อมแล้ว กด “ถ่าย” ได้เลย":"กล้องพร้อมแล้ว แต่ยังเลือกมีมไม่ครบ ไปที่แท็บ “มีม”");
+    await applyLight();
+    await keepAwake();
+  }catch(e){
+    stopStream();
+    note(e.name==="NotAllowedError"?"ไม่ได้รับอนุญาตใช้กล้อง กรุณาอนุญาตใน Safari":`เปิดกล้องไม่สำเร็จ: ${e.message}`);
+  }finally{busy(false);}
+}
+
+function initAudio(){
+  if(!$("sound").checked)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    S.audio ||= new AC();
+    S.audio.resume().catch(()=>{});
+  }catch{}
+}
+function beep(final=false){
+  if(!$("sound").checked||!S.audio)return;
+  try{
+    const o=S.audio.createOscillator(),g=S.audio.createGain();
+    o.frequency.value=final?980:650;
+    g.gain.setValueAtTime(.04,S.audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,S.audio.currentTime+.09);
+    o.connect(g);g.connect(S.audio.destination);
+    o.start();o.stop(S.audio.currentTime+.1);
+  }catch{}
+}
+
+function snapshot(){
+  if(video.readyState<2||!video.videoWidth)throw new Error("กล้องไม่พร้อม");
+  const s=Math.min(1,1600/Math.max(video.videoWidth,video.videoHeight));
+  const c=mk(video.videoWidth*s,video.videoHeight*s);
+  c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+  return c;
+}
+
+async function capture(only=null){
+  if(S.busy||!cameraReady())return;
+  if(!memesDone()){
+    note("เลือกมีมให้ครบทุกท่าก่อน (กด “สุ่มมีมใหม่” ได้)");
+    showTab("memes");
+    return;
+  }
+  initAudio();
+  S.capturing=true;S.cancelled=false;
+  busy(true);
+  const g=geometry();
+  const list=only===null?g.rows.map((_,i)=>i).filter(i=>!S.shots[i]):[only];
+
+  try{
+    for(const i of list){
+      S.cur=i;
+      updateStage();
+      $("countdown").hidden=false;
+      $("shotLabel").textContent=`ท่า ${i+1}/${g.n} · ทำตามมีมเลย!`;
+      for(let n=Number($("timer").value);n>0;n--){
+        if(S.cancelled)throw new Error("CANCELLED");
+        $("number").textContent=String(n);
+        beep();
+        await wait(1000);
+      }
+      if(S.cancelled)throw new Error("CANCELLED");
+      $("number").textContent="แชะ!";
+      if($("light").value==="screen"){$("flashScreen").hidden=false;await wait(260);}
+      if(S.cancelled)throw new Error("CANCELLED");
+
+      const photo=snapshot();
+      if(S.shots[i])free(S.shots[i]);
+      S.shots[i]=photo;
+      invalidate();
+      beep(true);
+      await wait(60);
+      $("flashScreen").hidden=true;
+      $("countdown").hidden=true;
+      render();
+      await wait(600);
+    }
+    if(shotsDone()){
+      showTab("review");
+      note("ครบทุกท่าแล้ว ตรวจภาพ ตั้งชื่อ แล้วกด “บันทึกเข้าคิว”");
+    }
+  }catch(e){
+    note(e.message==="CANCELLED"?"หยุดแล้ว ภาพที่ถ่ายไปยังอยู่ กดถ่ายต่อได้":`ถ่ายไม่สำเร็จ: ${e.message}`);
+  }finally{
+    $("countdown").hidden=true;
+    $("flashScreen").hidden=true;
+    S.capturing=false;
+    busy(false);
+    updateStage();
+  }
+}
+
+/* ---------- ไฟล์ พิมพ์ แชร์ ---------- */
+function cleanName(t){
+  return String(t||"").replace(/[\\/:*?"<>|#%{}~]/g,"").replace(/\s+/g," ").trim().slice(0,40);
+}
+function fileBase(job){
+  const n=cleanName(job.name).replace(/ /g,"_");
+  return n?`${n}_${job.code}`:job.code;
+}
+
+function download(url,name){
+  const a=document.createElement("a");
+  a.href=url;a.download=name;
+  document.body.append(a);a.click();a.remove();
+  note("ส่งไฟล์ให้ Safari แล้ว ตรวจในรายการดาวน์โหลด หรือแอปไฟล์");
+}
+
+function share(job){
+  const file=new File([job.blob],fileBase(job)+".jpg",{type:"image/jpeg"});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:job.name}).catch(e=>{
+      if(e.name!=="AbortError")note("แชร์ไม่ได้ กรุณาใช้ปุ่มดาวน์โหลดแทน");
+    });
+  }else download(job.url,fileBase(job)+".jpg");
+}
+
+function printJob(job){
+  const popup=window.open("","_blank");
+  if(!popup){note("Safari บล็อกหน้าพิมพ์ ลองอนุญาตป๊อปอัป หรือดาวน์โหลดไฟล์ไปพิมพ์แทน");return;}
+  popup.document.open();
+  popup.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>พิมพ์ 4×6</title>
+<style>
+@page{size:4in 6in;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#eee;font:16px system-ui}
+nav{padding:16px;line-height:1.7}
+button{padding:12px 20px;font:inherit}
+img{display:block;width:4in;height:6in;object-fit:contain;background:#fff}
+@media print{html,body{width:4in;height:6in;background:#fff;margin:0;padding:0}nav{display:none}img{break-inside:avoid}}
+</style></head><body>
+<nav><button id="go">เปิดหน้าต่างพิมพ์</button>
+<p>เลือกกระดาษ 4×6 นิ้ว ตรวจตัวอย่างก่อนพิมพ์ แล้วกลับแท็บ Meme Booth</p></nav>
+<img id="sheet" alt="แผ่นพิมพ์ 4×6"></body></html>`);
+  popup.document.close();
+  popup.opener=null;
+  popup.document.getElementById("go").onclick=()=>{popup.focus();popup.print();};
+  const img=popup.document.getElementById("sheet");
+  img.onload=()=>setTimeout(()=>{if(!popup.closed){popup.focus();popup.print();}},300);
+  img.src=job.url;
+  note(`เปิดหน้าพิมพ์ “${job.name}” แล้ว ตรวจขนาดกระดาษก่อนยืนยันพิมพ์`);
+}
+
+function showReady(job){
+  S.current=job;
+  $("ready").hidden=false;
+  $("readyTitle").textContent=job.name;
+  $("readyCode").textContent=`รหัส ${job.code} · พร้อมพิมพ์และส่งให้ลูกค้า`;
+}
+
+function renameJob(job){
+  const v=prompt("ตั้งชื่อชุดภาพ",job.name);
+  if(v===null)return;
+  const n=cleanName(v);
+  if(!n){note("ชื่อว่าง หรือมีแต่ตัวอักษรที่ใช้ไม่ได้");return;}
+  job.name=n;
+  if(S.current===job)showReady(job);
+  renderQueue();
+}
+
+async function prepare(){
+  if(S.busy||!shotsDone()||!memesDone())return;
+  if(S.jobs.length>=15){note("คิวเต็ม 15 ชุดแล้ว ส่งหรือดาวน์โหลดงานเก่า แล้วลบบางชุดก่อน");showTab("queue");return;}
+  busy(true);
+  try{
+    render();
+    const blob=await toBlob(design);
+    S.sequence++;
+    const code=`M${String(S.sequence).padStart(3,"0")}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    const name=cleanName($("jobName").value)||`ชุดที่ ${S.sequence}`;
+    const job={name,code,time:new Date(),printed:false,blob,url:URL.createObjectURL(blob)};
+    S.jobs.unshift(job);
+    $("jobName").value="";
+    showReady(job);
+    renderQueue();
+    note(`บันทึก “${name}” เข้าคิวแล้ว กดพิมพ์หรือแชร์ได้เลย`);
+  }catch(e){note(`เตรียมไฟล์ไม่สำเร็จ: ${e.message}`);}
+  finally{busy(false);}
+}
+
+function smallButton(text,fn,extra=""){
+  const b=document.createElement("button");
+  b.className=`small lock ${extra}`;
+  b.textContent=text;
+  b.onclick=fn;
+  return b;
+}
+
+function renderQueue(){
+  const parent=$("queueList");
+  parent.replaceChildren();
+  const pending=S.jobs.filter(j=>!j.printed).length;
+  $("queueCount").textContent=`ทั้งหมด ${S.jobs.length} ชุด · รอพิมพ์ ${pending} ชุด`;
+  $("queueBadge").textContent=pending?String(pending):"";
+  if(!S.jobs.length){
+    const p=document.createElement("p");
+    p.className="muted";
+    p.textContent="ยังไม่มีชุดภาพ";
+    parent.append(p);
+  }
+  for(const job of S.jobs){
+    const row=document.createElement("div");
+    row.className="job";
+    const img=new Image();
+    img.src=job.url;img.alt=job.name;
+    const info=document.createElement("div");
+    info.className="jobinfo";
+    const t=document.createElement("b");
+    t.textContent=job.name;
+    const d=document.createElement("small");
+    d.textContent=`${job.code} · ${job.time.toLocaleTimeString("th-TH")} · ${job.printed?"พิมพ์แล้ว":"รอพิมพ์"}`;
+    if(job.printed)d.className="done";
+    info.append(t,d);
+    const act=document.createElement("div");
+    act.className="row";
+    act.append(
+      smallButton("พิมพ์",()=>printJob(job)),
+      smallButton("แชร์",()=>share(job)),
+      smallButton("ดาวน์โหลด",()=>download(job.url,fileBase(job)+".jpg")),
+      smallButton("แก้ชื่อ",()=>renameJob(job)),
+      smallButton(job.printed?"คืนคิว":"พิมพ์แล้ว",()=>{job.printed=!job.printed;renderQueue();}),
+      smallButton("ลบ",()=>{
+        if(!confirm(`ลบ “${job.name}” ออกจากคิว?`))return;
+        URL.revokeObjectURL(job.url);
+        S.jobs=S.jobs.filter(j=>j!==job);
+        if(S.current===job)invalidate();
+        renderQueue();
+      },"danger")
+    );
+    row.append(img,info,act);
+    parent.append(row);
+  }
+  updateButtons();
+}
+
+/* ---------- ปุ่มต่าง ๆ ---------- */
+$("startCam").onclick=()=>openCamera($("device").value);
+$("openCamera").onclick=()=>openCamera($("device").value);
+$("switchCamera").onclick=()=>{S.facing=S.facing==="user"?"environment":"user";openCamera("");};
+$("device").onchange=()=>openCamera($("device").value);
+$("closeCamera").onclick=()=>{stopStream();updateButtons();note("ปิดกล้องแล้ว");};
+$("light").onchange=async()=>{if(S.busy)return;busy(true);try{await applyLight();}finally{busy(false);}};
+
+$("shutter").onclick=()=>{
+  if(S.capturing){S.cancelled=true;$("flashScreen").hidden=true;note("กำลังหยุด...");}
+  else capture();
+};
+$("prevPose").onclick=()=>{const n=geometry().n;S.cur=(S.cur-1+n)%n;render();};
+$("nextPose").onclick=()=>{const n=geometry().n;S.cur=(S.cur+1)%n;render();};
+
+$("prepare").onclick=prepare;
+$("jobName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();prepare();}});
+$("printPhoto").onclick=()=>{if(S.current)printJob(S.current);};
+$("sharePhoto").onclick=()=>{if(S.current)share(S.current);};
+$("downloadPhoto").onclick=()=>{if(S.current)download(S.current.url,fileBase(S.current)+".jpg");};
+$("renameCurrent").onclick=()=>{if(S.current)renameJob(S.current);};
+
+$("next").onclick=()=>{
+  if(S.shots.some(Boolean)&&!S.current&&!confirm("ภาพชุดนี้ยังไม่ได้บันทึกเข้าคิว เริ่มชุดใหม่เลยหรือไม่?"))return;
+  clearShots();
+  $("jobName").value="";
+  if($("autoRandom").checked)randomSet(false);
+  render();
+  note("พร้อมสำหรับลูกค้าคนถัดไป กด “ถ่าย” ได้เลย");
+};
+
+$("pairs").onchange=()=>{
+  const n=Number($("pairs").value);
+  if(S.shots.some(Boolean)&&!confirm("เปลี่ยนจำนวนท่าจะล้างภาพที่ถ่ายไว้ ต้องการเปลี่ยนหรือไม่?")){
+    $("pairs").value=String(S.pairs);return;
+  }
+  S.pairs=n;
+  clearShots();
+  S.set=S.set.slice(0,n);
+  const unused=S.memes.map(m=>m.id).filter(id=>!S.set.includes(id));
+  for(let i=0;i<n;i++){
+    if(!memeAt(i)&&S.memes.length){
+      S.set[i]=unused.length?unused.splice(Math.floor(Math.random()*unused.length),1)[0]:S.memes[i%S.memes.length].id;
+    }
+  }
+  render();
+};
+
+["side","filter","back","border","memeFit","mirror","filterMeme","date"].forEach(id=>{
+  $(id).addEventListener("change",()=>{invalidate();render();});
+});
+let editTimer;
+function later(){invalidate();clearTimeout(editTimer);editTimer=setTimeout(render,180);}
+$("caption").addEventListener("input",later);
+$("zoom").addEventListener("input",later);
+
+$("full").onclick=async()=>{
+  const el=document.documentElement;
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }else if(el.requestFullscreen)await el.requestFullscreen();
+    else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+    else note("Safari รุ่นนี้ไม่รองรับปุ่มเต็มหน้าจอ แต่ใช้งานได้ตามปกติ");
+  }catch{note("เปิดเต็มหน้าจอไม่ได้ แต่ยังใช้งานได้ตามปกติ");}
+};
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&S.capturing){S.cancelled=true;$("flashScreen").hidden=true;}
+  if(!document.hidden&&S.stream)keepAwake();
+});
+addEventListener("beforeunload",e=>{
+  if(S.shots.some(Boolean)||S.jobs.length){e.preventDefault();e.returnValue="";}
+});
+
+/* ---------- เริ่มต้น ---------- */
+(async()=>{
+  try{
+    S.db=await openDB();
+    const items=await dbAll();
+    items.sort((a,b)=>a.added-b.added);
+    for(const it of items){try{S.memes.push(await loadMeme(it));}catch{}}
+    navigator.storage?.persist?.().catch(()=>{});
+  }catch{
+    S.db=null;
+  }
+  if(S.memes.length)randomSet(false);
+  render();
+  renderQueue();
+  if(!S.memes.length){
+    showTab("memes");
+    note("เริ่มจากกด “เพิ่มมีมจากเครื่อง” แล้วเลือกรูปมีมหลายรูปพร้อมกัน");
+  }else{
+    note(`มีมในคลัง ${S.memes.length} รูป · แตะ “เปิดกล้อง” เพื่อเริ่ม`);
+  }
+  if(!S.db)note("เบราว์เซอร์นี้จำคลังมีมถาวรไม่ได้ (อาจเปิดแท็บส่วนตัว) มีมจะหายเมื่อปิดแท็บ");
+})();
+</script>
+</body>
+</html>
